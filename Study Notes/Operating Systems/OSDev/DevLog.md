@@ -4,7 +4,10 @@ This file will contain all the logging for the non-trivial parts of the OS. This
 Format of this devlog depending on type of subsections:-
 - **Design:** Question/answer format shaping the decisions for a subsystem.
 - **Setup:** Steps and description of what was done and why it was done.
-
+- **Notes**: Small stuff that i learnt the hard way.
+## Notes
+---
+- Page directory and tables ALWAYS hold physical address. Should convert to virtual address before doing shenanigans with it.
 ## PIC8259 to APIC setup
 ---
 In the current setup, i required a timer interrupt for preemption purpose. After searching i found out that the modern setup uses APIC rather than PIC, used by my kernel which is old but still functional and my other things are made according to newer chips and techniques. Hence I migrated this as i intend to concurrency and multiprocessor stuff later on anyways.
@@ -30,19 +33,20 @@ Initial ideas:
 **Initial Design:**
 - Slabs are one whole page.
 - Each object is connected via a linked list. This list helps in finding the free objects. (only for more than 1 object per slab.)
-	**WHY**: Initial idea was to have an offset array, but this list can be used as a stack, for freed objects
-	
+	**WHY**: Initial idea was to have an offset array, but this list can be used as a stack, for freed objects  
 - Metadata for the slabs can either be stored in the page if more than one object can be stored in a page. otherwise, handle it via the cache itself. Although this will result in internal fragmentation for object sizes $\approx 500$B  or more.
 - Cache handles three two list, one for slabs in use (`slab_use`) and one for free slabs (`slab_free`). Full slabs will be removed from the `slab_use`. Whenever a slab has at least one free slab, it is added back on top of the `slab_use` list as this page has the most chances of being present in the CPU cache.
 	**WHY**: Linux uses three lists but I don't see an use for more than two lists yet.
-**Changes**
+**Changes from initial plan**
 - Linked list is inefficient for finding free objects as objects and object counts for an object is fixed. New choice is offset array which functions like a stack with a small front indicator.
+- back to linked list where the free object itself holds the next pointer
+- Change to demand paging instead of eager paging, for arbitrary dynamic allocation.
 **Algorithms**
 - Initialization
 	- Options -> simple allocator for the initial cache and go from there *or* hardcoded initial allocation.
 	- Easier: hardcoded initial allocation, atleast for the metadata things (cache description).
 - make new cache
-	1. get page
+	1. get memory
 	2. instantiate with required size.
 	3. return the metadata object, for handling.
 - Increase size of cache (add slabs)
@@ -61,7 +65,7 @@ Initial ideas:
 	1. Get free area from flat list
 	2. map the slab to the free area.
 - Freeing object
-	1. Add to offset array stack
+	1. Add to offset linked list stack.
 	2. If the slab was full/ the stack front pointer was at the end, add the slab back to the `slab_use` list.
 - Freeing a slab
 	1. Only to be done in case of memory crunch. 
