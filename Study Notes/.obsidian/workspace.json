@@ -55,12 +55,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Operating Systems/OSDev/DevLog.md",
+                "file": "Operating Systems/OSDev/Index.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "DevLog"
+              "title": "Index"
             }
           },
           {
@@ -263,21 +263,23 @@
   },
   "active": "9fc17db1c93f8fd9",
   "lastOpenFiles": [
-    "Operating Systems/OSDev/Memory Management.md",
-    "Operating Systems/OSDev/Companies (referral or ow doesnt matter).md",
+    "Operating Systems/Operating Systems.md",
+    "Operating Systems/OSDev/Index.md",
+    "Operating Systems/OSDev/Descriptor Tables.md",
     "Operating Systems/OSDev/Interesting things.md",
+    "Operating Systems/OSDev/Memory Management.md",
     "Operating Systems/OSDev/DevLog.md",
+    "Operating Systems/Osdev.md",
+    "Operating Systems/OSDev/Companies (referral or ow doesnt matter).md",
     "Internships and Mentorships.md",
     "Operating Systems/OSDev/UI.md",
     "Phoenix_12-2-2026_58094612.png",
     "Attachments/Pasted image 20261008165310.png",
     "Assembly/Instructions.md",
-    "Operating Systems/OSDev/Descriptor Tables.md",
     "Attachments/Pasted image 20261006004543.png",
     "Attachments/Pasted image 20261006004332.png",
     "Operating Systems/OSDev",
     "Networking/Application Layer/TCP-IP Stack Deep Dive.md",
-    "Operating Systems/Operating Systems.md",
     "Cybersecurity Vault.md",
     "Introduction.md",
     "Assembly/Assembly.md",
@@ -294,7 +296,6 @@
     "Daily Log/2026-07-15.md",
     "Untitled",
     "Containers/CGroups.md",
-    "Containers/Container Networking.md",
     "Attachments/Pasted image 20251210011823.png",
     "Attachments",
     "Daily Log",

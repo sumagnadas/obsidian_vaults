@@ -1,3 +1,4 @@
+For project, go to [[Index]]
 ## Files (Unix based)
 - `-` for regular file
 - `d` for directory (directories are basically just special file)

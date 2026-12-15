@@ -9,6 +9,14 @@ Format of this devlog depending on type of subsections:-
 ---
 - Page directory and tables ALWAYS hold physical address. Should convert to virtual address before doing shenanigans with it.
 - when doing pointer arithmetic, please cast the address to a `int`-like datatype instead of the struct as the addition or subtraction would add `sizeof(struct x)*k` bytes when adding `k`.
+## Segmentation Setup
+---
+### Global Descriptor Table
+Each entry stores a descriptor for a segment, describing its base, bounds, limit, privilege level required, access permissions for it, executable or not. Each entry is described as such
+32 bits :-
+![[Pasted image 20261006004332.png]]
+64 bits:-
+![[Pasted image 20261006004543.png]]
 ## PIC8259 to APIC setup
 ---
 In the current setup, i required a timer interrupt for preemption purpose. After searching i found out that the modern setup uses APIC rather than PIC, used by my kernel which is old but still functional and my other things are made according to newer chips and techniques. Hence I migrated this as i intend to concurrency and multiprocessor stuff later on anyways.
