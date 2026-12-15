@@ -8,6 +8,7 @@ Format of this devlog depending on type of subsections:-
 ## Notes
 ---
 - Page directory and tables ALWAYS hold physical address. Should convert to virtual address before doing shenanigans with it.
+- when doing pointer arithmetic, please cast the address to a `int`-like datatype instead of the struct as the addition or subtraction would add `sizeof(struct x)*k` bytes when adding `k`.
 ## PIC8259 to APIC setup
 ---
 In the current setup, i required a timer interrupt for preemption purpose. After searching i found out that the modern setup uses APIC rather than PIC, used by my kernel which is old but still functional and my other things are made according to newer chips and techniques. Hence I migrated this as i intend to concurrency and multiprocessor stuff later on anyways.
@@ -40,33 +41,32 @@ Initial ideas:
 **Changes from initial plan**
 - Linked list is inefficient for finding free objects as objects and object counts for an object is fixed. New choice is offset array which functions like a stack with a small front indicator.
 - back to linked list where the free object itself holds the next pointer
-- Change to demand paging instead of eager paging, for arbitrary dynamic allocation.
+- Change whole system to demand paging instead of eager paging, for arbitrary dynamic allocation.
+- 2 lists to 3 list for easier tracking of full -> partial transition for slabs.
 **Algorithms**
 - Initialization
 	- Options -> simple allocator for the initial cache and go from there *or* hardcoded initial allocation.
 	- Easier: hardcoded initial allocation, atleast for the metadata things (cache description).
-- make new cache
+- make new cache (done)
 	1. get memory
 	2. instantiate with required size.
 	3. return the metadata object, for handling.
 - Increase size of cache (add slabs)
-	1. get page.
-	2. instantiate slab 
-	3. set up with all the indices from 1, 2, ... to `n` where each object is pointed to by the indices. (`n` = no of objects based on object size).
-	4. front pointer to start of array.
-	5. add slab to the `slab_free` list.
-	6. Map to a virtual page frame 
+	1. map virtual memory area.
+	2. instantiate slab like a linked list.
+	3. add slab to the `slab_free` list.
 - Get object(s) from slab
-	1. go into `slab_use` list and get object using the offset array-based stack.
+	1. go into `slab_use` list and get top object using the freelist based stack.
 	2. if no slab in `slab_use`, go to `slab_free`, get object from a slab and add the slab to the `slab_use` list.
-	3. if no slab in `slab_free`, increase cache size
-	4. return virtual address from (slab virtual addr + object offset)
+	3. if no slab in `slab_free`, increase cache size and then get object from the cache
+	4. return virtual address
 - Mapping object to page
 	1. Get free area from flat list
 	2. map the slab to the free area.
 - Freeing object
-	1. Add to offset linked list stack.
-	2. If the slab was full/ the stack front pointer was at the end, add the slab back to the `slab_use` list.
+	1. Add to freelist stack.
+	2. If the slab was full previously, add the slab back to the `slab_use` list.
+	3. If the slab became empty/had no object in use, add the slab back to the `slab_free` list.
 - Freeing a slab
 	1. Only to be done in case of memory crunch. 
 	2. Free the page pointing to the slab from virtual memory allocation.
